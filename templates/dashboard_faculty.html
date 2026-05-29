@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Faculty Dashboard — CanteenOS{% endblock %}
+{% block portal_label %}Faculty{% endblock %}
+{% block page_heading %}Faculty Dashboard{% endblock %}
+{% block page_subtitle %}Priority queue, billing, and executive ordering{% endblock %}
+
+{% block sidebar_nav %}
+<a href="/faculty/" class="nav-link is-active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+    Dashboard
+</a>
+<a href="/faculty/cart" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+    Cart
+</a>
+<a href="/faculty/billing" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+    Billing
+</a>
+<a href="/logout" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+    Logout
+</a>
+{% endblock %}
+
+{% block topbar_actions %}
+<span class="badge badge--purple">Priority queue</span>
+{% if ordering_open %}
+<span class="status-pill status-open">Ordering open</span>
+{% else %}
+<span class="status-pill status-closed">Ordering closed</span>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="stagger">
+    <div class="grid grid-4 mb-4">
+        <div class="card stat-card">
+            <span class="stat-card__label">Wallet</span>
+            <span class="stat-card__value">৳{{ "%.2f"|format(balance) }}</span>
+            <span class="text-muted" style="font-size:0.8rem">Instant pay option</span>
+        </div>
+        <div class="card stat-card">
+            <span class="stat-card__label">Billing</span>
+            <span class="stat-card__value" style="font-size:1.1rem;font-family:var(--font)">
+                {% if profile %}{{ profile.billing_mode|capitalize }}{% else %}Monthly{% endif %}
+            </span>
+            <span class="text-muted" style="font-size:0.8rem">Default payment mode</span>
+        </div>
+        <div class="card stat-card">
+            <span class="stat-card__label">Delivery</span>
+            <span class="stat-card__value" style="font-size:1rem;font-family:var(--font)">
+                {% if profile and profile.default_room %}{{ profile.default_room }}{% else %}Not set{% endif %}
+            </span>
+            <span class="text-muted" style="font-size:0.8rem">Default room</span>
+        </div>
+        <div class="card stat-card">
+            <span class="stat-card__label">Status</span>
+            <span class="badge badge--purple" style="margin-top:0.25rem;width:fit-content">Faculty priority</span>
+            <span class="text-muted" style="font-size:0.8rem;margin-top:0.5rem">Skip the student line</span>
+        </div>
+    </div>
+
+    <div class="grid grid-3 mb-4">
+        <div class="card card--flat">
+            <div class="section-header" style="margin-bottom:0.75rem">
+                <div><h2>Now serving</h2><p>Counter status</p></div>
+                <span class="badge badge--blue">Live</span>
+            </div>
+            {% if current_token %}
+            <div class="token-hero token-hero__serving" style="padding:1.5rem 0">
+                <div class="token-hero__label">Current token</div>
+                <div class="token-hero__number">#{{ current_token }}</div>
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:2rem 1rem">
+                <div class="empty-state__icon">⏳</div>
+                <h3>Idle counter</h3>
+                <p>No orders are currently being served.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card card--flat">
+            <div class="section-header" style="margin-bottom:0.75rem">
+                <div><h2>Your token</h2><p>Priority tracking</p></div>
+            </div>
+            {% if my_token %}
+            <div class="token-hero" style="padding:1rem 0">
+                <div class="token-hero__label">Your order</div>
+                <div class="token-hero__number">#{{ my_token }}</div>
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:2rem 1rem">
+                <div class="empty-state__icon">🎫</div>
+                <h3>No active orders</h3>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card card--flat">
+            <div class="section-header" style="margin-bottom:0.75rem">
+                <div><h2>Estimated wait</h2><p>Priority-adjusted ETA</p></div>
+            </div>
+            {% if my_token and eta is not none %}
+            <div class="eta-card" data-eta="{{ eta }}" data-eta-max="20">
+                <div class="eta-card__ring" data-eta="{{ eta }}" data-eta-max="20">
+                    <span class="eta-card__value">{{ eta }}m</span>
+                </div>
+                <div>
+                    <p style="margin:0;font-weight:600">~{{ eta }} minutes</p>
+                    <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.85rem">Faculty queue priority applied</p>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:2rem 1rem">
+                <div class="empty-state__icon">⏱</div>
+                <h3>ETA unavailable</h3>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <section class="card card--flat mb-4">
+        <div class="section-header">
+            <div><h2>Queue visualization</h2><p>Priority lane active</p></div>
+            <span class="badge badge--purple">Priority</span>
+        </div>
+        <div class="queue-strip">
+            {% if current_token %}
+            <div class="queue-chip is-current">#{{ current_token }}<span>Serving</span></div>
+            {% endif %}
+            {% if my_token %}
+            <div class="queue-chip is-yours{% if my_token == current_token %} is-current{% endif %}">#{{ my_token }}<span>You</span></div>
+            {% endif %}
+            {% if not current_token and not my_token %}
+            <p class="text-muted" style="margin:0">No queue activity for your account.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <section>
+        <div class="section-header flex-between">
+            <div>
+                <h2>Menu</h2>
+                <p>Executive ordering — add to cart</p>
+            </div>
+            <a href="/faculty/billing" class="btn btn--ghost btn--sm">Invoice history</a>
+        </div>
+
+        {% if menu %}
+        <div class="menu-grid">
+            {% for item in menu %}
+            {% set slug = item.name|lower %}
+            {% set food_class = 'burger' if 'burger' in slug else ('pizza' if 'pizza' in slug else ('sandwich' if 'sandwich' in slug else ('coffee' if 'coffee' in slug else 'default'))) %}
+            {% set emoji = '🍔' if food_class == 'burger' else ('🍕' if food_class == 'pizza' else ('🥪' if food_class == 'sandwich' else ('☕' if food_class == 'coffee' else '🍽'))) %}
+            <article class="card menu-card menu-card--{{ food_class }}">
+                <div class="menu-card__media"><span class="menu-card__emoji">{{ emoji }}</span></div>
+                <div class="menu-card__body">
+                    <h3 class="menu-card__title">{{ item.name }}</h3>
+                    <span class="menu-card__price">৳{{ item.price }}</span>
+                    {% if ordering_open %}
+                    <a href="/faculty/add/{{ item.id }}" class="btn btn--purple btn--sm" style="margin-top:auto">Add to cart</a>
+                    {% else %}
+                    <span class="badge badge--danger" style="margin-top:auto;width:fit-content">Closed</span>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card empty-state">
+            <div class="empty-state__icon">🍽</div>
+            <h3>Menu empty</h3>
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+<a href="/faculty/cart" class="fab" aria-label="Open cart">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+</a>
+{% endblock %}

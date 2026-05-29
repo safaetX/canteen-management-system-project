@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Sales Reports — CanteenOS{% endblock %}
+{% block portal_label %}Admin{% endblock %}
+{% block page_heading %}Sales reports{% endblock %}
+{% block page_subtitle %}Revenue overview and faculty billing totals{% endblock %}
+
+{% block sidebar_nav %}
+<a href="/admin/" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Dashboard
+</a>
+<a href="/admin/reports" class="nav-link is-active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+    Reports
+</a>
+<a href="/logout" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+    Logout
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="stagger">
+    <div class="grid grid-2 mb-4">
+        <div class="card stat-card">
+            <span class="stat-card__label">Daily sales</span>
+            <span class="stat-card__value">৳{{ daily_total }}</span>
+            <span class="text-muted" style="font-size:0.8rem">Sum of all order totals</span>
+        </div>
+        <div class="card stat-card">
+            <span class="stat-card__label">Monthly faculty billing</span>
+            <span class="stat-card__value">৳{{ monthly_total }}</span>
+            <span class="text-muted" style="font-size:0.8rem">Invoice aggregate</span>
+        </div>
+    </div>
+
+    <div class="grid grid-2">
+        <div class="card">
+            <div class="section-header">
+                <div>
+                    <h2>Revenue trend</h2>
+                    <p>Chart placeholder</p>
+                </div>
+            </div>
+            <div class="chart-placeholder" style="height:240px">
+                <div class="chart-placeholder__bars" aria-hidden="true">
+                    <span style="height:35%"></span>
+                    <span style="height:55%"></span>
+                    <span style="height:70%"></span>
+                    <span style="height:45%"></span>
+                    <span style="height:90%"></span>
+                    <span style="height:60%"></span>
+                </div>
+                <span style="position:relative;z-index:1">Daily revenue visualization</span>
+            </div>
+        </div>
+        <div class="card">
+            <div class="section-header">
+                <div>
+                    <h2>Faculty billing split</h2>
+                    <p>Chart placeholder</p>
+                </div>
+            </div>
+            <div class="chart-placeholder" style="height:240px">
+                <div class="chart-placeholder__bars" aria-hidden="true">
+                    <span style="height:50%"></span>
+                    <span style="height:40%"></span>
+                    <span style="height:65%"></span>
+                    <span style="height:80%"></span>
+                </div>
+                <span style="position:relative;z-index:1">Monthly billing breakdown</span>
+            </div>
+        </div>
+    </div>
+
+    <a href="/admin/" class="btn btn--ghost mt-6">← Back to command center</a>
+</div>
+{% endblock %}

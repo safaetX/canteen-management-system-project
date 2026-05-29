@@ -1,0 +1,64 @@
+{% extends "layout_auth.html" %}
+{% block title %}Register — CanteenOS{% endblock %}
+
+{% block auth_content %}
+<h2>Create account</h2>
+<p class="auth-sub">Join as a student or faculty member.</p>
+
+<form method="POST" class="form-stack">
+    <div class="role-toggle">
+        <label>
+            <input type="radio" name="role" value="user" checked onclick="toggleRoom()">
+            <span>Student</span>
+        </label>
+        <label>
+            <input type="radio" name="role" value="faculty" onclick="toggleRoom()">
+            <span>Faculty</span>
+        </label>
+    </div>
+
+    <div class="field">
+        <input name="name" id="name" placeholder=" " required>
+        <label for="name">Full name</label>
+    </div>
+    <div class="field">
+        <input name="university_id" id="university_id" placeholder=" " required>
+        <label for="university_id">University ID</label>
+    </div>
+    <div class="field">
+        <input name="phone" id="phone" placeholder=" " required>
+        <label for="phone">Phone number</label>
+    </div>
+    <div class="field">
+        <input name="email" id="email" type="email" placeholder=" " required>
+        <label for="email">Email</label>
+    </div>
+    <div class="field">
+        <input name="username" id="reg_username" placeholder=" " required autocomplete="username">
+        <label for="reg_username">Username</label>
+    </div>
+    <div class="field">
+        <input name="password" id="reg_password" type="password" placeholder=" " required autocomplete="new-password">
+        <label for="reg_password">Password</label>
+    </div>
+
+    <div id="roomField" class="field hidden">
+        <input name="room" id="room" placeholder=" ">
+        <label for="room">Room number (faculty)</label>
+    </div>
+
+    {% if error %}
+    <div class="alert alert--error" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <button type="submit" class="btn btn--purple btn--lg" style="width:100%">Register</button>
+</form>
+
+<p class="auth-footer">
+    Already registered? <a href="/">Sign in</a>
+</p>
+{% endblock %}
+
+{% block scripts %}
+<script>document.addEventListener("DOMContentLoaded", toggleRoom);</script>
+{% endblock %}

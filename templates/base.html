@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CanteenOS{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body class="{% block body_class %}app-shell{% endblock %}">
+    <div class="ambient ambient--1" aria-hidden="true"></div>
+    <div class="ambient ambient--2" aria-hidden="true"></div>
+
+    {% block shell %}
+    <div class="app-layout" id="appLayout">
+        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+            <div class="sidebar__brand">
+                <span class="sidebar__logo" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v3M6 8h12M5 21h14a2 2 0 002-2v-7H3v7a2 2 0 002 2z"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+                </span>
+                <div>
+                    <strong>CanteenOS</strong>
+                    <span class="sidebar__tag">{% block portal_label %}Portal{% endblock %}</span>
+                </div>
+            </div>
+            <nav class="sidebar__nav">
+                {% block sidebar_nav %}{% endblock %}
+            </nav>
+            <div class="sidebar__footer">
+                {% block sidebar_footer %}{% endblock %}
+                <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle light mode">
+                    <span class="theme-toggle__icon theme-toggle__icon--dark" aria-hidden="true">☀</span>
+                    <span class="theme-toggle__icon theme-toggle__icon--light" aria-hidden="true">☾</span>
+                    <span class="theme-toggle__label">Theme</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+        <div class="main-column">
+            <header class="topbar">
+                <button type="button" class="icon-btn mobile-only" id="sidebarOpen" aria-label="Open menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <div class="topbar__title">
+                    <h1>{% block page_heading %}Dashboard{% endblock %}</h1>
+                    <p class="topbar__subtitle">{% block page_subtitle %}{% endblock %}</p>
+                </div>
+                <div class="topbar__actions">
+                    {% block topbar_actions %}{% endblock %}
+                </div>
+            </header>
+
+            <main class="page-content page-enter">
+                {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                <div class="toast-stack" id="toastStack" role="status">
+                    {% for message in messages %}
+                    <div class="toast toast--info auto-hide">{{ message }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    {% endblock %}
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

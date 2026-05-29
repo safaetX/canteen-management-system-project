@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Billing & Invoices — CanteenOS{% endblock %}
+{% block portal_label %}Faculty{% endblock %}
+{% block page_heading %}Billing & invoices{% endblock %}
+{% block page_subtitle %}Monthly statements and PDF downloads{% endblock %}
+
+{% block sidebar_nav %}
+<a href="/faculty/" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+    Dashboard
+</a>
+<a href="/faculty/cart" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+    Cart
+</a>
+<a href="/faculty/billing" class="nav-link is-active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+    Billing
+</a>
+<a href="/logout" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+    Logout
+</a>
+{% endblock %}
+
+{% block content %}
+{% if invoices %}
+<div class="table-wrap stagger">
+    <div class="table-toolbar">
+        <input type="search" class="table-search" placeholder="Search invoices…" data-table-search="invoiceTable" aria-label="Search invoices">
+    </div>
+    <table class="data-table" id="invoiceTable">
+        <thead>
+            <tr>
+                <th>Month</th>
+                <th>Total amount</th>
+                <th>Status</th>
+                <th>Invoice</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for inv in invoices %}
+            <tr>
+                <td class="text-mono">{{ inv.month }}</td>
+                <td class="text-mono">৳{{ inv.total_amount }}</td>
+                <td>
+                    {% if inv.paid %}
+                    <span class="badge badge--success">Paid</span>
+                    {% else %}
+                    <span class="badge badge--warning">Unpaid</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="/faculty/billing/pdf/{{ inv.id }}" class="btn btn--ghost btn--sm">Download PDF</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card empty-state">
+    <div class="empty-state__icon">📄</div>
+    <h3>No invoices yet</h3>
+    <p>Monthly billing invoices will appear here after you place orders.</p>
+    <a href="/faculty/" class="btn btn--purple mt-4">Back to dashboard</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "layout_auth.html" %}
+{% block title %}Sign in — CanteenOS{% endblock %}
+
+{% block auth_content %}
+<h2>Welcome back</h2>
+<p class="auth-sub">Sign in to manage orders, wallet, and queue status.</p>
+
+<form method="POST" class="form-stack">
+    <div class="field">
+        <input type="text" name="username" id="username" placeholder=" " required autocomplete="username">
+        <label for="username">Username</label>
+    </div>
+    <div class="field">
+        <input type="password" name="password" id="password" placeholder=" " required autocomplete="current-password">
+        <label for="password">Password</label>
+    </div>
+    {% if error %}
+    <div class="alert alert--error" role="alert">{{ error }}</div>
+    {% endif %}
+    <button type="submit" class="btn btn--lg" style="width:100%">Sign in</button>
+</form>
+
+<p class="auth-footer">
+    New here? <a href="/register">Create an account</a>
+</p>
+{% endblock %}

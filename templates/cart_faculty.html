@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Faculty Cart — CanteenOS{% endblock %}
+{% block portal_label %}Faculty{% endblock %}
+{% block page_heading %}Faculty cart{% endblock %}
+{% block page_subtitle %}Checkout with wallet or monthly billing{% endblock %}
+
+{% block sidebar_nav %}
+<a href="/faculty/" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+    Dashboard
+</a>
+<a href="/faculty/cart" class="nav-link is-active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+    Cart
+</a>
+<a href="/faculty/billing" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+    Billing
+</a>
+<a href="/logout" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+    Logout
+</a>
+{% endblock %}
+
+{% block content %}
+{% if items %}
+<div class="grid grid-2 stagger">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item, qty, subtotal in items %}
+                <tr>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td class="text-mono">{{ qty }}</td>
+                    <td class="text-mono">৳{{ subtotal }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <div class="flex-between mb-4">
+            <span class="text-muted">Total</span>
+            <span class="text-mono" style="font-size:1.35rem;font-weight:600">৳<span id="total">{{ total }}</span></span>
+        </div>
+        <div class="flex-between mb-4">
+            <span class="text-muted">Wallet balance</span>
+            <span class="text-mono">৳<span id="balance">{{ balance }}</span></span>
+        </div>
+
+        <form method="POST" action="/faculty/cart/checkout" class="form-stack" onsubmit="return checkBalance()">
+            <h3 style="margin:0;font-size:0.95rem">Billing mode</h3>
+            <div class="radio-cards">
+                <label class="radio-card">
+                    <input type="radio" name="billing_mode" value="wallet" checked>
+                    <div>
+                        <strong>Pay from wallet</strong>
+                        <p class="text-muted" style="margin:0.2rem 0 0;font-size:0.8rem">Instant deduction at checkout</p>
+                    </div>
+                </label>
+                <label class="radio-card">
+                    <input type="radio" name="billing_mode" value="monthly">
+                    <div>
+                        <strong>Monthly billing</strong>
+                        <p class="text-muted" style="margin:0.2rem 0 0;font-size:0.8rem">Added to your faculty invoice</p>
+                    </div>
+                </label>
+            </div>
+
+            <h3 style="margin:0;font-size:0.95rem">Delivery location</h3>
+            <div class="field">
+                <input name="location" id="location" placeholder=" " required>
+                <label for="location">Room / pickup point</label>
+            </div>
+
+            <button type="submit" class="btn btn--purple btn--lg" style="width:100%">Place order</button>
+        </form>
+
+        <a href="/faculty/" class="btn btn--ghost" style="width:100%;margin-top:0.75rem">← Back to dashboard</a>
+    </div>
+</div>
+{% else %}
+<div class="card empty-state">
+    <div class="empty-state__icon">🛒</div>
+    <h3>Your cart is empty</h3>
+    <a href="/faculty/" class="btn btn--purple mt-4">Back to menu</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function checkBalance() {
+    const billingMode = document.querySelector('input[name="billing_mode"]:checked').value;
+    const total = parseFloat(document.getElementById('total').innerText);
+    const balance = parseFloat(document.getElementById('balance').innerText);
+    if (billingMode === 'wallet' && balance < total) {
+        alert("Insufficient wallet balance!");
+        return false;
+    }
+    return true;
+}
+</script>
+{% endblock %}

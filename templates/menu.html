@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Menu — CanteenOS{% endblock %}
+{% block page_heading %}Menu{% endblock %}
+{% block page_subtitle %}Wallet: ৳{{ balance }}{% endblock %}
+
+{% block content %}
+<div class="menu-grid stagger">
+    {% for item in menu %}
+    <article class="card menu-card menu-card--default">
+        <div class="menu-card__media"><span class="menu-card__emoji">🍽</span></div>
+        <div class="menu-card__body">
+            <h3 class="menu-card__title">{{ item.name }}</h3>
+            <span class="menu-card__price">৳{{ item.price }}</span>
+            <a href="/add/{{ item.id }}" class="btn btn--sm">Add</a>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+<p class="mt-4"><a href="/cart" class="btn btn--ghost">View cart</a></p>
+{% endblock %}

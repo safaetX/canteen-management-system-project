@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CanteenOS{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-shell page-enter">
+    <div class="ambient ambient--1" aria-hidden="true"></div>
+    <div class="ambient ambient--2" aria-hidden="true"></div>
+    <button type="button" class="theme-toggle theme-toggle--floating" id="themeToggle" aria-label="Toggle light mode">
+        <span class="theme-toggle__icon theme-toggle__icon--dark" aria-hidden="true">☀</span>
+        <span class="theme-toggle__icon theme-toggle__icon--light" aria-hidden="true">☾</span>
+    </button>
+
+    <div class="auth-wrap">
+        <div class="auth-brand">
+            <div class="auth-brand__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v3M6 8h12M5 21h14a2 2 0 002-2v-7H3v7a2 2 0 002 2z"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+            </div>
+            <h1>CanteenOS</h1>
+            <p>Next-generation campus dining — queue, order, and pay in one place.</p>
+            <ul class="auth-features">
+                <li>Real-time token tracking</li>
+                <li>Faculty priority queue</li>
+                <li>Instant wallet & billing</li>
+            </ul>
+        </div>
+        <div class="auth-panel glass-panel">
+            {% block auth_content %}{% endblock %}
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

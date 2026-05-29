@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block title %}Admin Command Center — CanteenOS{% endblock %}
+{% block portal_label %}Admin{% endblock %}
+{% block page_heading %}Command center{% endblock %}
+{% block page_subtitle %}Queue control, inventory, wallets, and live orders{% endblock %}
+
+{% block sidebar_nav %}
+<a href="/admin/" class="nav-link is-active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Dashboard
+</a>
+<a href="/admin/reports" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+    Reports
+</a>
+<a href="/logout" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+    Logout
+</a>
+{% endblock %}
+
+{% block topbar_actions %}
+{% if ordering_open %}
+<span class="status-pill status-open">Orders open</span>
+{% else %}
+<span class="status-pill status-closed">Orders closed</span>
+{% endif %}
+<a href="/admin/toggle-orders" class="btn btn--ghost btn--sm">Toggle ordering</a>
+{% endblock %}
+
+{% set total_revenue = orders|sum(attribute='total_price') %}
+{% set waiting_count = orders|selectattr('status', 'equalto', 'WAITING')|list|length %}
+
+{% block content %}
+<div class="stagger">
+    <div class="grid grid-4 mb-4">
+        <div class="card stat-card">
+            <span class="stat-card__label">Total orders</span>
+            <span class="stat-card__value">{{ orders|length }}</span>
+            <span class="stat-card__delta">{{ waiting_count }} waiting</span>
+        </div>
+        <div class="card stat-card">
+            <span class="stat-card__label">Revenue</span>
+            <span class="stat-card__value">৳{{ "%.0f"|format(total_revenue) }}</span>
+            <span class="text-muted" style="font-size:0.8rem">All-time order value</span>
+        </div>
+        <div class="card stat-card">
+            <span class="stat-card__label">Active users</span>
+            <span class="stat-card__value">{{ users|length }}</span>
+            <span class="text-muted" style="font-size:0.8rem">Students & faculty</span>
+        </div>
+        <div class="card stat-card">
+            <span class="stat-card__label">Menu items</span>
+            <span class="stat-card__value">{{ menu|length }}</span>
+            <span class="text-muted" style="font-size:0.8rem">Inventory tracked</span>
+        </div>
+    </div>
+
+    <div class="grid grid-2 mb-4">
+        <section class="card card--flat">
+            <div class="section-header">
+                <div>
+                    <h2>Serving control</h2>
+                    <p>Advance the queue manually</p>
+                </div>
+                <span class="badge badge--blue">Queue</span>
+            </div>
+
+            {% if current_order %}
+            <div class="token-hero token-hero__serving">
+                <div class="token-hero__label">Currently serving</div>
+                <div class="token-hero__number">#{{ current_order.id }}</div>
+                <span class="badge badge--success mt-4">Status: SERVING</span>
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:2rem">
+                <div class="empty-state__icon">🎯</div>
+                <h3>No order being served</h3>
+                <p>Press next token to start the queue.</p>
+            </div>
+            {% endif %}
+
+            <div class="btn-group mt-4">
+                <a href="/admin/next-order" class="btn btn--lg">Next token →</a>
+            </div>
+
+            <div class="progress-bar mt-4">
+                <div class="progress-bar__fill" style="width:{% if current_order %}65{% else %}15{% endif %}%"></div>
+            </div>
+            <p class="text-muted" style="font-size:0.8rem;margin-top:0.75rem">Faculty priority orders are served before students.</p>
+        </section>
+
+        <section class="card card--flat">
+            <div class="section-header">
+                <div>
+                    <h2>Analytics preview</h2>
+                    <p>Charts placeholder — connect BI later</p>
+                </div>
+            </div>
+            <div class="chart-placeholder">
+                <div class="chart-placeholder__bars" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <span style="position:relative;z-index:1">Revenue & order trends</span>
+            </div>
+        </section>
+    </div>
+
+    <div class="grid grid-2 mb-4">
+        <section class="card">
+            <div class="section-header">
+                <div>
+                    <h2>Menu management</h2>
+                    <p>Add and control inventory</p>
+                </div>
+            </div>
+
+            <form method="POST" action="/admin/menu/add" class="form-row mb-4">
+                <div class="field">
+                    <input name="name" id="menu_name" placeholder=" " required>
+                    <label for="menu_name">Item name</label>
+                </div>
+                <div class="field">
+                    <input name="price" id="menu_price" type="number" step="0.01" placeholder=" " required>
+                    <label for="menu_price">Price (৳)</label>
+                </div>
+                <button type="submit" class="btn">Add item</button>
+            </form>
+
+            <div class="menu-grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
+                {% for item in menu %}
+                <article class="card menu-card menu-card--default" style="padding:0">
+                    <div class="menu-card__media" style="height:80px"><span class="menu-card__emoji">🍽</span></div>
+                    <div class="menu-card__body" style="padding:1rem">
+                        <h3 class="menu-card__title" style="font-size:0.9rem">{{ item.name }}</h3>
+                        <span class="menu-card__price">৳{{ item.price }}</span>
+                        {% if item.available %}
+                        <span class="badge badge--success" style="margin-top:0.35rem">Available</span>
+                        {% else %}
+                        <span class="badge badge--danger" style="margin-top:0.35rem">Unavailable</span>
+                        {% endif %}
+                        <div class="table-actions" style="margin-top:0.5rem">
+                            <a href="/admin/menu/toggle/{{ item.id }}">Toggle</a>
+                            <a href="/admin/menu/delete/{{ item.id }}" class="text-muted" data-confirm="Delete this menu item permanently?">Delete</a>
+                        </div>
+                    </div>
+                </article>
+                {% else %}
+                <p class="text-muted">No menu items yet.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-header flex-between">
+                <div>
+                    <h2>Wallet recharge</h2>
+                    <p>Top up student or faculty wallets</p>
+                </div>
+                <button type="button" class="btn btn--purple btn--sm" data-modal-open="rechargeModal">Quick recharge</button>
+            </div>
+
+            <form method="POST" action="/admin/wallet/recharge" class="form-stack">
+                <div class="field field--static">
+                    <label for="user_id">Select user</label>
+                    <select name="user_id" id="user_id" required>
+                        {% for u in users %}
+                        <option value="{{ u.id }}">{{ u.username }} — ৳{{ u.wallet_balance }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <input name="amount" id="amount" type="number" step="0.01" placeholder=" " required>
+                    <label for="amount">Amount (৳)</label>
+                </div>
+                <button type="submit" class="btn btn--success" style="width:100%">Recharge wallet</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="card mb-4">
+        <div class="section-header">
+            <div>
+                <h2>Order monitoring</h2>
+                <p>Live status across all orders</p>
+            </div>
+            <a href="/admin/reports" class="btn btn--ghost btn--sm">Full reports →</a>
+        </div>
+
+        <div class="table-wrap">
+            <div class="table-toolbar">
+                <input type="search" class="table-search" placeholder="Search orders…" data-table-search="ordersTable" aria-label="Search orders">
+            </div>
+            <table class="data-table" id="ordersTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User ID</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td class="text-mono">#{{ o.id }}</td>
+                        <td>{{ o.user_id }}</td>
+                        <td class="text-mono">৳{{ o.total_price }}</td>
+                        <td>
+                            {% if o.status == 'SERVING' %}
+                            <span class="badge badge--blue">{{ o.status }}</span>
+                            {% elif o.status == 'WAITING' %}
+                            <span class="badge badge--warning">{{ o.status }}</span>
+                            {% elif o.status == 'DONE' %}
+                            <span class="badge badge--success">{{ o.status }}</span>
+                            {% else %}
+                            <span class="badge badge--purple">{{ o.status }}</span>
+                            {% endif %}
+                            {% if o.priority %}
+                            <span class="badge badge--purple" style="margin-left:0.25rem">Priority</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-muted" style="text-align:center;padding:2rem">No orders recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="text-muted" style="font-size:0.75rem;margin:1rem 0 0">Pagination-ready structure — connect server-side paging when scaling.</p>
+    </section>
+</div>
+
+<div class="modal" id="rechargeModal" aria-hidden="true" role="dialog" aria-labelledby="rechargeTitle">
+    <div class="modal__backdrop" data-modal-close></div>
+    <div class="modal__panel glass-panel">
+        <div class="modal__header">
+            <h3 id="rechargeTitle">Recharge wallet</h3>
+            <button type="button" class="icon-btn" data-modal-close aria-label="Close">✕</button>
+        </div>
+        <form method="POST" action="/admin/wallet/recharge" class="form-stack">
+            <div class="field">
+                <select name="user_id" required>
+                    {% for u in users %}
+                    <option value="{{ u.id }}">{{ u.username }} — ৳{{ u.wallet_balance }}</option>
+                    {% endfor %}
+                </select>
+                <label>Select user</label>
+            </div>
+            <div class="field">
+                <input name="amount" type="number" step="0.01" placeholder=" " required>
+                <label>Amount (৳)</label>
+            </div>
+            <button type="submit" class="btn btn--success" style="width:100%">Confirm recharge</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — CanteenOS{% endblock %}
+{% block portal_label %}Student{% endblock %}
+{% block page_heading %}Student Dashboard{% endblock %}
+{% block page_subtitle %}Order, track tokens, and manage your wallet{% endblock %}
+
+{% block sidebar_nav %}
+<a href="/user/" class="nav-link is-active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+    Dashboard
+</a>
+<a href="/user/cart" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+    Cart
+</a>
+<a href="/logout" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+    Logout
+</a>
+{% endblock %}
+
+{% block topbar_actions %}
+{% if ordering_open %}
+<span class="status-pill status-open">Ordering open</span>
+{% else %}
+<span class="status-pill status-closed">Ordering closed</span>
+{% endif %}
+<a href="/user/cart" class="btn btn--ghost btn--sm">View cart</a>
+{% endblock %}
+
+{% block content %}
+<div class="stagger">
+    <section class="wallet-hero mb-4">
+        <span class="wallet-hero__label">Wallet balance</span>
+        <div class="wallet-hero__amount">৳{{ "%.2f"|format(balance) }}</div>
+        <p class="text-muted" style="margin:0.5rem 0 0;font-size:0.85rem">Funds are deducted automatically at checkout.</p>
+    </section>
+
+    <div class="grid grid-3 mb-4">
+        <div class="card card--flat">
+            <div class="section-header" style="margin-bottom:0.75rem">
+                <div>
+                    <h2>Now serving</h2>
+                    <p>Live counter status</p>
+                </div>
+                <span class="badge badge--blue">Live</span>
+            </div>
+            {% if current_token %}
+            <div class="token-hero token-hero__serving" style="padding:1.5rem 0">
+                <div class="token-hero__label">Current token</div>
+                <div class="token-hero__number">#{{ current_token }}</div>
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:2rem 1rem">
+                <div class="empty-state__icon">⏳</div>
+                <h3>No active service</h3>
+                <p>Waiting for the counter to start serving.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card card--flat">
+            <div class="section-header" style="margin-bottom:0.75rem">
+                <div>
+                    <h2>Your token</h2>
+                    <p>Personal queue position</p>
+                </div>
+            </div>
+            {% if my_token %}
+            <div class="token-hero" style="padding:1rem 0">
+                <div class="token-hero__label">Your order</div>
+                <div class="token-hero__number">#{{ my_token }}</div>
+            </div>
+            <div class="progress-bar" role="progressbar" aria-valuenow="{{ eta }}" aria-valuemin="0" aria-valuemax="30">
+                <div class="progress-bar__fill" style="width: {{ [100, (eta / 30 * 100)|int]|min }}%"></div>
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:2rem 1rem">
+                <div class="empty-state__icon">🎫</div>
+                <h3>No active orders</h3>
+                <p>Place an order from the menu below.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card card--flat">
+            <div class="section-header" style="margin-bottom:0.75rem">
+                <div>
+                    <h2>Estimated wait</h2>
+                    <p>Based on queue position</p>
+                </div>
+            </div>
+            {% if my_token and eta is not none %}
+            <div class="eta-card" data-eta="{{ eta }}" data-eta-max="30">
+                <div class="eta-card__ring" data-eta="{{ eta }}" data-eta-max="30">
+                    <span class="eta-card__value">{{ eta }}m</span>
+                </div>
+                <div>
+                    <p style="margin:0;font-weight:600;font-size:1.1rem">~{{ eta }} minutes</p>
+                    <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.85rem">Updates as the queue moves</p>
+                </div>
+            </div>
+            <div class="alert alert--warn mt-4" role="note">
+                Collect your order within <strong>5 minutes</strong> when your token is called, or it may be cancelled.
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:2rem 1rem">
+                <div class="empty-state__icon">⏱</div>
+                <h3>ETA unavailable</h3>
+                <p>ETA appears when you have an active order.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <section class="card card--flat mb-4">
+        <div class="section-header">
+            <div>
+                <h2>Queue preview</h2>
+                <p>Orders ahead in line</p>
+            </div>
+        </div>
+        <div class="queue-strip">
+            {% if current_token %}
+            <div class="queue-chip is-current">#{{ current_token }}<span>Serving</span></div>
+            {% endif %}
+            {% if my_token and my_token != current_token %}
+            <div class="queue-chip is-yours">#{{ my_token }}<span>You</span></div>
+            {% elif my_token and my_token == current_token %}
+            <div class="queue-chip is-yours is-current">#{{ my_token }}<span>Your turn</span></div>
+            {% endif %}
+            {% if not current_token and not my_token %}
+            <p class="text-muted" style="margin:0;padding:0.5rem">Queue is quiet — be the first to order.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <section>
+        <div class="section-header">
+            <div>
+                <h2>Today's menu</h2>
+                <p>Tap add to build your cart</p>
+            </div>
+        </div>
+
+        {% if menu %}
+        <div class="menu-grid">
+            {% for item in menu %}
+            {% set slug = item.name|lower %}
+            {% set food_class = 'burger' if 'burger' in slug else ('pizza' if 'pizza' in slug else ('sandwich' if 'sandwich' in slug else ('coffee' if 'coffee' in slug else 'default'))) %}
+            {% set emoji = '🍔' if food_class == 'burger' else ('🍕' if food_class == 'pizza' else ('🥪' if food_class == 'sandwich' else ('☕' if food_class == 'coffee' else '🍽'))) %}
+            <article class="card menu-card menu-card--{{ food_class }}">
+                <div class="menu-card__media">
+                    <span class="menu-card__emoji" aria-hidden="true">{{ emoji }}</span>
+                </div>
+                <div class="menu-card__body">
+                    <h3 class="menu-card__title">{{ item.name }}</h3>
+                    <span class="menu-card__price">৳{{ item.price }}</span>
+                    {% if ordering_open %}
+                    <a href="/user/add/{{ item.id }}" class="btn btn--sm" style="margin-top:auto">Add to cart</a>
+                    {% else %}
+                    <span class="badge badge--danger" style="margin-top:auto;width:fit-content">Closed</span>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card empty-state">
+            <div class="empty-state__icon">🍽</div>
+            <h3>No menu items</h3>
+            <p>Check back soon — the kitchen is updating the menu.</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+<a href="/user/cart" class="fab" aria-label="Open cart">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+</a>
+{% endblock %}
